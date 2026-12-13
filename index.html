@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#004e92">
+<title>قاعدة بيانات الإداريين والمعلمين — مدرسة جميل شاكر</title>
+<link rel="icon" href="img/school.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="brandbar"><div class="in">
+  <img src="img/moe.png" alt="شعار وزارة التربية والتعليم">
+  <div class="brand-t">وزارة التربية والتعليم وتنمية الموارد البشرية<small>مديرية التربية والتعليم لمنطقة لواء وادي السير</small></div>
+  <img src="img/school.png" alt="شعار مدرسة جميل شاكر الثانوية للبنين">
+</div></div>
+<header class="top"><div class="in">
+  <h1>قاعدة بيانات الإداريين والمعلمين</h1>
+  <p>مدرسة جميل شاكر الثانوية للبنين — العام الدراسي 2026/2027</p>
+</div></header>
+
+<main class="wrap">
+  <!-- البداية -->
+  <section class="card" id="s-start">
+    <h2>أهلاً بك 👋</h2>
+    <p class="sub">أدخل رقمك الوطني لتظهر بياناتك المسجلة في كشوفات الوزارة. يمكنك تعديل أي منها قبل الإرسال. تستغرق التعبئة نحو 5 دقائق.</p>
+    <div id="start-msg"></div>
+    <div class="f" id="f-nid-start">
+      <label for="nid">الرقم الوطني<span class="req">*</span></label>
+      <input id="nid" class="big-in" inputmode="numeric" maxlength="10" placeholder="10 أرقام" autocomplete="off">
+      <div class="msg">الرقم الوطني يتكون من 10 أرقام.</div>
+    </div>
+    <div id="edit-box" class="hidden" style="margin-top:14px">
+      <div class="note warn">سبق أن عبّأت هذا الاستبيان. لتعديل بياناتك أدخل رقم الموبايل الذي سجّلته في المرة السابقة.</div>
+      <div class="f" id="f-prevmob"><label for="prevmob">رقم الموبايل المسجّل سابقاً<span class="req">*</span></label>
+        <input id="prevmob" inputmode="tel" maxlength="10" placeholder="07XXXXXXXX"><div class="msg">الرقم غير مطابق لما هو مسجّل.</div></div>
+    </div>
+    <div class="btns"><span></span><button class="btn" id="go">متابعة ←</button></div>
+  </section>
+
+  <!-- النموذج -->
+  <section class="card hidden" id="s-form">
+    <div class="progress"><div class="lbl"><b id="step-name">البيانات الشخصية</b><span id="step-count">الخطوة 1 من 5</span></div><div class="bar"><i id="step-bar"></i></div></div>
+    <ol class="steps" id="steps">
+      <li><span>البيانات الشخصية</span></li><li><span>البيانات الوظيفية</span></li><li><span>المؤهلات</span></li><li><span>النصاب والمباحث</span></li><li><span>المراجعة والإقرار</span></li>
+    </ol>
+    <div class="who" id="who"><div class="av" id="who-av">؟</div><div><b id="who-name">—</b><small id="who-sub"></small></div></div>
+
+    <!-- 1 -->
+    <div class="step" data-step="0">
+      <h2>البيانات الشخصية</h2>
+      <p class="sub">الحقول الملوّنة عُبّئت من كشوفات الوزارة. راجعها وعدّل ما يلزم.</p>
+      <div class="grid">
+        <div class="f" data-k="first_name" data-req><label>الاسم الأول<span class="req">*</span></label><input name="first_name"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="father_name" data-req><label>اسم الأب<span class="req">*</span></label><input name="father_name"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="grand_name" data-req><label>اسم الجد<span class="req">*</span></label><input name="grand_name"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="family_name" data-req><label>العائلة<span class="req">*</span></label><input name="family_name"><div class="msg">مطلوب</div></div>
+        <div class="f"><label>الرقم الوطني</label><input name="national_id" readonly></div>
+        <div class="f" data-k="ministry_no" data-pat="^\d{3,8}$" data-opt><label>الرقم الوزاري</label><input name="ministry_no" inputmode="numeric"><div class="hint">اتركه فارغاً إذا لم يكن لديك رقم وزاري.</div><div class="msg">أرقام فقط</div></div>
+        <div class="f" data-k="gender" data-req><label>الجنس<span class="req">*</span></label><select name="gender" data-list="gender"></select><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="marital" data-req><label>الحالة الاجتماعية<span class="req">*</span></label><select name="marital" data-list="marital"></select><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="mobile" data-req data-pat="^07[789]\d{7}$"><label>رقم الموبايل<span class="req">*</span></label><input name="mobile" inputmode="tel" maxlength="10" placeholder="07XXXXXXXX"><div class="hint">يمكن وضع رقم أي شخص من الدرجة الأولى. يجب أن يكون صحيحاً للتبليغ المستعجل (دورات، مقابلات...).</div><div class="msg">اكتب رقماً أردنياً صحيحاً من 10 أرقام يبدأ بـ 077 أو 078 أو 079</div></div>
+        <div class="f" data-k="address" data-req><label>منطقة السكن (عمّان)<span class="req">*</span></label><input name="address" list="areas" placeholder="مثال: البيادر"><datalist id="areas"></datalist><div class="hint">المنطقة فقط.</div><div class="msg">مطلوب</div></div>
+      </div>
+    </div>
+
+    <!-- 2 -->
+    <div class="step hidden" data-step="1">
+      <h2>البيانات الوظيفية</h2>
+      <p class="sub">اختر من القوائم كما هي في كشوفات الوزارة.</p>
+      <div class="grid">
+        <div class="f full" data-k="job" data-req><label>المسمى الوظيفي<span class="req">*</span></label><select name="job" data-list="jobs"></select><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="category"><label>الفئة</label><select name="category" data-list="category"></select></div>
+        <div class="f" data-k="degree"><label>الدرجة</label><select name="degree" data-list="degree"></select></div>
+        <div class="f" data-k="rank"><label>الرتبة</label><select name="rank" data-list="rank"></select></div>
+        <div class="f" data-k="appoint_date" data-req><label>تاريخ التعيين في وزارة التربية والتعليم<span class="req">*</span></label><input type="date" name="appoint_date" max="2026-12-31"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="service_years" data-req data-pat="^\d{1,2}$"><label>عدد سنوات الخدمة الفعلية في الوزارة<span class="req">*</span></label><input name="service_years" inputmode="numeric" maxlength="2"><div class="hint">تُحسب تلقائياً من تاريخ التعيين، ويمكنك تعديلها.</div><div class="msg">عدد صحيح بالسنوات</div></div>
+        <div class="extra hidden" id="admin-exp">
+          <div class="t">للإداريين: عدد سنوات الخبرة في الوظيفة الحالية</div>
+          <div class="grid" style="grid-template-columns:repeat(3,1fr)">
+            <div class="f" data-k="exp_years" data-req data-pat="^\d{1,2}$" data-admin><label>سنة<span class="req">*</span></label><input name="exp_years" inputmode="numeric" maxlength="2"><div class="msg">رقم</div></div>
+            <div class="f" data-k="exp_months" data-req data-pat="^(\d|1[01])$" data-admin><label>شهر<span class="req">*</span></label><input name="exp_months" inputmode="numeric" maxlength="2"><div class="msg">0–11</div></div>
+            <div class="f" data-k="exp_days" data-req data-pat="^([0-9]|[12]\d|30)$" data-admin><label>يوم<span class="req">*</span></label><input name="exp_days" inputmode="numeric" maxlength="2"><div class="msg">0–30</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="hint" style="margin-top:10px">معلمو التعليم الإضافي: يمكنهم ترك الفئة والدرجة والرتبة فارغة.</div>
+    </div>
+
+    <!-- 3 -->
+    <div class="step hidden" data-step="2">
+      <h2>المؤهلات العلمية</h2>
+      <p class="sub">اكتب التخصص الفعلي كما هو في الشهادة.</p>
+      <div class="grid">
+        <div class="f" data-k="qual" data-req><label>المؤهل العلمي<span class="req">*</span></label><select name="qual" data-list="qual"></select><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="qual_spec" data-req><label>التخصص الفعلي (دبلوم كلية المجتمع، البكالوريوس)<span class="req">*</span></label><input name="qual_spec" placeholder="مثال: رياضيات"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="post_qual"><label>آخر مؤهل علمي بعد البكالوريوس</label><select name="post_qual" data-list="postQual" data-none="لا يوجد"></select></div>
+        <div class="f hidden" data-k="post_qual_spec" data-req id="f-pqs"><label>التخصص الفعلي لآخر مؤهل<span class="req">*</span></label><input name="post_qual_spec"><div class="msg">مطلوب</div></div>
+        <div class="f full" data-k="edu_qual" data-req><label>هل أنت حاصل على مؤهل تربوي؟<span class="req">*</span></label>
+          <div class="choice"><label><input type="radio" name="edu_qual" value="نعم"> نعم</label><label><input type="radio" name="edu_qual" value="لا"> لا</label></div><div class="msg">مطلوب</div></div>
+        <div class="f full hidden" data-k="edu_qual_name" data-req id="f-eqn"><label>اذكر المؤهل التربوي<span class="req">*</span></label><input name="edu_qual_name" placeholder="مثال: دبلوم عالي في التربية"><div class="msg">مطلوب</div></div>
+      </div>
+    </div>
+
+    <!-- 4 -->
+    <div class="step hidden" data-step="3">
+      <div id="teach-part">
+        <h2>النصاب والمباحث</h2>
+        <p class="sub">مبحثك الأساسي يحدد مكانك في ترتيب الكشف المرسل إلى المديرية.</p>
+        <div class="grid">
+          <div class="f" data-k="load" data-req data-pat="^\d{1,2}$" data-teach><label>عدد نصاب الحصص الكلي<span class="req">*</span></label><select name="load" id="load-sel"></select><div class="hint">اختر 0 إذا لم يكن لديك نصاب.</div><div class="msg">اختر عدد الحصص</div></div>
+          <div class="f" data-k="main_subject" data-req data-teach><label>المبحث الأساسي / مبحث التخصص<span class="req">*</span></label><select name="main_subject" data-list="subjects"></select><div class="msg">مطلوب</div></div>
+          <div class="extra hidden" id="zero-box">
+            <div class="t">نصابك صفر: أكمل الحقول التالية (ستُدرج بياناتك في ورقة الزوائد)</div>
+            <div class="f" data-k="zero_reason" data-req data-zero><label>سبب عدم وجود نصاب<span class="req">*</span></label>
+              <div class="choice"><label><input type="radio" name="zero_reason" value="موكل بمهام أخرى"> موكل بمهام أخرى</label><label><input type="radio" name="zero_reason" value="مرضي"> مرضي</label></div><div class="msg">اختر السبب</div></div>
+            <div class="f" data-k="zero_details" data-req data-zero><label id="zero-details-l">اذكر المهام الموكلة إليك<span class="req">*</span></label><input name="zero_details"><div class="msg">مطلوب</div></div>
+          </div>
+          <div class="f full" data-k="other_subjects"><label>مباحث أخرى تدرّسها (إن وجدت)</label><div class="chips" id="other-chips"></div></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 5 -->
+    <div class="step hidden" data-step="4">
+      <h2>المراجعة والإقرار</h2>
+      <p class="sub">راجع بياناتك جيداً. للتعديل ارجع إلى الخطوة المطلوبة.</p>
+      <div id="review"></div>
+      <label class="pledge" id="pledge-box">
+        <input type="checkbox" id="pledge">
+        <span><b>إقرار وتحمّل مسؤولية</b>
+        أُقرّ أنا <u id="pledge-name">—</u> بأن جميع البيانات التي أدخلتها في هذا النموذج صحيحة ودقيقة ومطابقة لوثائقي الرسمية، وأتحمّل المسؤولية الكاملة عن أي خطأ أو نقص فيها، وعن أي تبعات تترتب على عدم صحتها.</span>
+      </label>
+      <div id="send-msg" style="margin-top:14px"></div>
+    </div>
+
+    <div class="btns">
+      <button class="btn ghost" id="back">→ السابق</button>
+      <button class="btn" id="next">التالي ←</button>
+      <button class="btn gold hidden" id="send" disabled>إرسال البيانات ✓</button>
+    </div>
+  </section>
+
+  <!-- تم -->
+  <section class="card hidden" id="s-done">
+    <div class="done">
+      <div class="ic">✓</div>
+      <h2>تم حفظ بياناتك بنجاح</h2>
+      <p class="sub" id="done-sub"></p>
+      <div class="note info" style="text-align:right">لتعديل بياناتك لاحقاً: افتح الرابط نفسه، وأدخل رقمك الوطني ورقم الموبايل الذي سجّلته.</div>
+    </div>
+  </section>
+
+  <div class="foot">لجنة التعلم الإلكتروني — مدرسة جميل شاكر الثانوية للبنين</div>
+</main>
+
+<!-- تنبيه التدقيق في البيانات -->
+<div class="modal hidden" id="check-modal" role="dialog" aria-modal="true" aria-labelledby="cm-title">
+  <div class="box confirm-box">
+    <div class="lm-ic">!</div>
+    <div class="lm-title" id="cm-title">تنبيه مهم قبل البدء</div>
+    <p class="lm-q">البيانات التي ستظهر لك مأخوذة من كشوفات الوزارة، و<b>قد تكون قديمة أو غير دقيقة</b>.</p>
+    <ul class="lm-list">
+      <li>دقّق في كل حقل معبّأ مسبقاً: الاسم الرباعي، الرقم الوزاري، الجنس، رقم الموبايل.</li>
+      <li>عدّل أي معلومة غير صحيحة أو تغيّرت.</li>
+      <li>هذه البيانات سترسل رسمياً إلى المديرية باسمك.</li>
+    </ul>
+    <label class="lm-check"><input type="checkbox" id="cm-ok"> قرأت التنبيه، وسأدقق في بياناتي وأصحّح ما يلزم</label>
+    <div class="lm-btns"><button class="btn" id="cm-go" disabled>ابدأ التعبئة</button></div>
+  </div>
+</div>
+
+<!-- تأكيد النصاب -->
+<div class="modal hidden" id="load-modal" role="dialog" aria-modal="true" aria-labelledby="lm-title">
+  <div class="box confirm-box">
+    <div class="lm-ic">؟</div>
+    <div class="lm-title" id="lm-title">تأكيد النصاب</div>
+    <p class="lm-q">هل نصابك الكلي من الحصص هو:</p>
+    <div class="lm-num" id="lm-num">0</div>
+    <div class="lm-unit" id="lm-unit">حصة</div>
+    <div class="lm-note" id="lm-note"></div>
+    <div class="lm-btns">
+      <button class="btn" id="lm-yes">نعم، هذا نصابي ✓</button>
+      <button class="btn ghost" id="lm-no">لا، أريد التعديل</button>
+    </div>
+  </div>
+</div>
+
+<script src="common.js"></script>
+<script>
+(function(){
+const {LISTS, rpc, isAdminJob, fullName} = SDB;
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => [...el.querySelectorAll(s)];
+let step = 0, nid = '', prevMobile = null, prefill = {};
+const STORE = 'sdb_draft_';
+const store = { get(k){ try{return JSON.parse(localStorage.getItem(k)||'null')}catch(e){return null} }, set(k,v){ try{localStorage.setItem(k,JSON.stringify(v))}catch(e){} }, del(k){ try{localStorage.removeItem(k)}catch(e){} } };
+
+// تعبئة القوائم
+$$('select[data-list]').forEach(s => {
+  const none = s.dataset.none;
+  s.innerHTML = '<option value="">' + (none || '— اختر —') + '</option>' + LISTS[s.dataset.list].map(v => `<option>${v}</option>`).join('');
+});
+$('#load-sel').innerHTML = '<option value="">— اختر عدد الحصص —</option>' + Array.from({length: 31}, (_, i) => `<option value="${i}">${i}</option>`).join('');
+$('#areas').innerHTML =LISTS.areas.map(a => `<option value="${a}">`).join('');
+$('#other-chips').innerHTML = LISTS.subjects.map(s => `<label><input type="checkbox" name="other_subjects" value="${s}"> ${s}</label>`).join('');
+
+const form = $('#s-form');
+function val(k){
+  const els = $$(`[name="${k}"]`, form); if (!els.length) return '';
+  if (els[0].type === 'radio') { const c = els.find(e => e.checked); return c ? c.value : ''; }
+  if (els[0].type === 'checkbox') return els.filter(e => e.checked).map(e => e.value);
+  return els[0].value.trim();
+}
+function setVal(k, v){
+  const els = $$(`[name="${k}"]`, form); if (!els.length || v === undefined || v === null) return;
+  if (els[0].type === 'radio') els.forEach(e => e.checked = e.value === v);
+  else if (els[0].type === 'checkbox') els.forEach(e => e.checked = (v || []).includes(e.value));
+  else { if (els[0].tagName === 'SELECT' && v && ![...els[0].options].some(o => o.value === v)) els[0].insertAdjacentHTML('beforeend', `<option>${v}</option>`); els[0].value = v; }
+}
+const KEYS = ['first_name','father_name','grand_name','family_name','national_id','ministry_no','gender','marital','mobile','address','job','category','degree','rank','appoint_date','service_years','exp_years','exp_months','exp_days','qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name','load','main_subject','zero_reason','zero_details','other_subjects'];
+function collect(){
+  const d = {}; KEYS.forEach(k => d[k] = val(k)); d.national_id = nid;
+  const admin = isAdminJob(d.job);
+  if (!admin) { d.exp_years = d.exp_months = d.exp_days = ''; }
+  if (admin) { d.load = ''; d.main_subject = ''; d.other_subjects = []; d.zero_reason = d.zero_details = ''; }
+  if (d.load !== '0') { d.zero_reason = d.zero_details = ''; }
+  d.other_subjects = (d.other_subjects || []).filter(s => s !== d.main_subject);
+  if (!d.post_qual) d.post_qual_spec = '';
+  if (d.edu_qual !== 'نعم') d.edu_qual_name = '';
+  return d;
+}
+
+// منطق الإظهار والإخفاء
+function refresh(){
+  const job = val('job'), admin = isAdminJob(job);
+  $('#admin-exp').classList.toggle('hidden', !admin);
+  $('#teach-part').classList.toggle('hidden', admin || !job);
+  const zero = val('load') === '0' && !admin;
+  $('#zero-box').classList.toggle('hidden', !zero);
+  const zr = val('zero_reason');
+  $('#zero-details-l').innerHTML = (zr === 'مرضي' ? 'اذكر الحالة المرضية باختصار' : 'اذكر المهام الموكلة إليك') + '<span class="req">*</span>';
+  $('#f-pqs').classList.toggle('hidden', !val('post_qual'));
+  $('#f-eqn').classList.toggle('hidden', val('edu_qual') !== 'نعم');
+  const ms = val('main_subject');
+  $$('#other-chips label').forEach(l => { const i = $('input', l); l.classList.toggle('hidden', i.value === ms); if (i.value === ms) i.checked = false; });
+  const n = [val('first_name'), val('father_name'), val('grand_name'), val('family_name')].filter(Boolean).join(' ');
+  $('#who-name').textContent = n || '—'; $('#who-av').textContent = (val('first_name') || '؟').charAt(0);
+  $('#who-sub').textContent = 'الرقم الوطني: ' + nid + (job ? ' · ' + job : '');
+  $('#pledge-name').textContent = n || '—';
+}
+function autoYears(){
+  const d = val('appoint_date'); if (!d) return;
+  const a = new Date(d), now = new Date();
+  let y = now.getFullYear() - a.getFullYear();
+  if (now.getMonth() < a.getMonth() || (now.getMonth() === a.getMonth() && now.getDate() < a.getDate())) y--;
+  if (y >= 0 && y < 60) setVal('service_years', String(y));
+}
+form.addEventListener('input', e => {
+  if (e.target.name === 'appoint_date') autoYears();
+  const f = e.target.closest('.f'); if (f) f.classList.remove('bad');
+  if (e.target.closest('.prefilled')) e.target.closest('.prefilled').classList.remove('prefilled');
+  refresh(); if (nid) store.set(STORE + nid, collect());
+});
+form.addEventListener('change', e => { refresh(); if (nid) store.set(STORE + nid, collect()); });
+
+// التحقق
+function visible(el){ return !el.closest('.hidden'); }
+function check(stepEl){
+  let ok = true, first = null;
+  $$('.f[data-k]', stepEl).forEach(f => {
+    if (!visible(f)) return;
+    const k = f.dataset.k, v = val(k);
+    let bad = false;
+    if (f.hasAttribute('data-req') && (v === '' || (Array.isArray(v) && !v.length))) bad = true;
+    if (!bad && v !== '' && f.dataset.pat && !new RegExp(f.dataset.pat).test(v)) bad = true;
+    f.classList.toggle('bad', bad);
+    if (bad) { ok = false; first = first || f; }
+  });
+  if (first) first.scrollIntoView({behavior:'smooth', block:'center'});
+  return ok;
+}
+
+// المراجعة
+const LABELS = {first_name:'الاسم الأول',father_name:'اسم الأب',grand_name:'اسم الجد',family_name:'العائلة',national_id:'الرقم الوطني',ministry_no:'الرقم الوزاري',gender:'الجنس',marital:'الحالة الاجتماعية',mobile:'رقم الموبايل',address:'منطقة السكن',job:'المسمى الوظيفي',category:'الفئة',degree:'الدرجة',rank:'الرتبة',appoint_date:'تاريخ التعيين',service_years:'سنوات الخدمة الفعلية',exp:'الخبرة في الوظيفة الحالية',qual:'المؤهل العلمي',qual_spec:'التخصص',post_qual:'آخر مؤهل بعد البكالوريوس',post_qual_spec:'تخصصه',edu_qual:'مؤهل تربوي',edu_qual_name:'المؤهل التربوي',load:'النصاب',main_subject:'المبحث الأساسي',other_subjects:'مباحث أخرى'};
+const SECTIONS = [['البيانات الشخصية',['first_name','father_name','grand_name','family_name','national_id','ministry_no','gender','marital','mobile','address']],['البيانات الوظيفية',['job','category','degree','rank','appoint_date','service_years','exp']],['المؤهلات',['qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name']],['النصاب والمباحث',['load','main_subject','other_subjects']]];
+const escH = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+function review(){
+  const d = collect();
+  d.exp = isAdminJob(d.job) ? `${d.exp_years} سنة، ${d.exp_months} شهر، ${d.exp_days} يوم` : '';
+  if (d.load === '0') d.load = '0 — ' + d.zero_reason + (d.zero_details ? ' (' + d.zero_details + ')' : '');
+  d.other_subjects = (d.other_subjects || []).join('، ');
+  if (d.appoint_date) d.appoint_date = d.appoint_date.split('-').reverse().join('/');
+  let h = '<table class="review">';
+  SECTIONS.forEach(([t, ks]) => {
+    const rows = ks.filter(k => d[k] !== '' && d[k] !== undefined);
+    if (!rows.length) return;
+    h += `<tr><th colspan="2">${t}</th></tr>` + rows.map(k => `<tr><td>${LABELS[k]}</td><td>${escH(d[k])}</td></tr>`).join('');
+  });
+  $('#review').innerHTML = h + '</table>';
+}
+
+function show(n){
+  step = n;
+  $$('.step').forEach(s => s.classList.toggle('hidden', Number(s.dataset.step) !== n));
+  $$('#steps li').forEach((l, i) => { l.classList.toggle('on', i === n); l.classList.toggle('done', i < n); });
+  const names = $$('#steps li').map(l => l.textContent.trim());
+  $('#step-name').textContent = names[n]; $('#step-count').textContent = 'الخطوة ' + (n + 1) + ' من 5';
+  $('#step-bar').style.width = ((n + 1) * 20) + '%';
+  $('#back').style.display = n === 0 ? 'none' : '';
+  $('#next').classList.toggle('hidden', n === 4);
+  $('#send').classList.toggle('hidden', n !== 4);
+  if (n === 4) review();
+  window.scrollTo({top: 0, behavior: 'smooth'});
+}
+// الإداري لا نصاب له: تُتخطى خطوة النصاب والمباحث
+const skip = (n) => n === 3 && isAdminJob(val('job'));
+// تأكيد النصاب بشاشة منبثقة
+const unit = (n) => n === 1 ? 'حصة واحدة' : n === 2 ? 'حصتان' : (n >= 3 && n <= 10) ? 'حصص' : 'حصة';
+function confirmLoad(){
+  return new Promise(res => {
+    const n = Number(val('load'));
+    $('#lm-num').textContent = n;
+    $('#lm-unit').textContent = n === 0 ? 'لا يوجد نصاب' : unit(n);
+    $('#lm-note').textContent = n === 0 ? 'سيُدرج اسمك في ورقة الزوائد، مع السبب: «' + val('zero_reason') + '».' : '';
+    const m = $('#load-modal'); m.classList.remove('hidden'); $('#lm-yes').focus();
+    const done = (ok) => { m.classList.add('hidden'); $('#lm-yes').onclick = $('#lm-no').onclick = null; res(ok); };
+    $('#lm-yes').onclick = () => done(true);
+    $('#lm-no').onclick = () => { done(false); $('#load-sel').focus(); };
+  });
+}
+$('#next').onclick = async () => {
+  if (!check($(`.step[data-step="${step}"]`))) return;
+  if (step === 3 && !isAdminJob(val('job'))) {
+    if (!(await confirmLoad())) return;
+    loadConfirmed = val('load');
+  }
+  let n = step + 1; if (skip(n)) n++; show(n);
+};
+let loadConfirmed = null;
+$('#back').onclick = () => { let n = Math.max(0, step - 1); if (skip(n)) n--; show(n); };
+$('#pledge').onchange = e => { $('#send').disabled = !e.target.checked; $('#pledge-box').classList.remove('bad'); };
+
+// البداية
+function startMsg(cls, t){ $('#start-msg').innerHTML = t ? `<div class="note ${cls}">${t}</div>` : ''; }
+function busy(btn, on, txt){ btn.disabled = on; btn.innerHTML = on ? '<span class="spin"></span> ' + (txt || 'لحظة...') : btn.dataset.t; }
+$('#go').dataset.t = $('#go').innerHTML; $('#send').dataset.t = $('#send').innerHTML;
+$('#nid').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g, ''); $('#f-nid-start').classList.remove('bad'); });
+$('#nid').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+let lookup = null;
+$('#go').onclick = async () => {
+  const n = $('#nid').value.trim();
+  if (!/^\d{10}$/.test(n)) { $('#f-nid-start').classList.add('bad'); return; }
+  startMsg();
+  // تعديل استجابة سابقة
+  if (lookup && lookup.submitted && n === nid) {
+    const m = $('#prevmob').value.trim();
+    busy($('#go'), true);
+    try {
+      const r = await rpc('sdb_load', {p_nid: n, p_mobile: m});
+      if (!r.ok) { $('#f-prevmob').classList.add('bad'); busy($('#go'), false); return; }
+      prevMobile = m; openForm(r.data, true);
+    } catch (e) { startMsg('err', 'تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً.'); }
+    busy($('#go'), false); return;
+  }
+  busy($('#go'), true);
+  try {
+    const r = await rpc('sdb_lookup', {p_nid: n});
+    busy($('#go'), false);
+    if (!r.ok) { $('#f-nid-start').classList.add('bad'); return; }
+    if (!r.open) { startMsg('warn', 'استقبال البيانات مغلق حالياً. راجع لجنة التعلم الإلكتروني في المدرسة.'); return; }
+    nid = n; lookup = r;
+    if (r.submitted) { $('#edit-box').classList.remove('hidden'); $('#prevmob').focus(); return; }
+    const base = r.found ? {first_name:r.first_name, father_name:r.father_name, grand_name:r.grand_name, family_name:r.family_name, ministry_no:r.ministry_no || '', gender:r.gender, mobile:r.phone || '', job:r.job_hint || ''} : {};
+    prefill = base;
+    const draft = store.get(STORE + n);
+    openForm(Object.assign({}, base, draft || {}), false, r.found, !!draft);
+  } catch (e) { busy($('#go'), false); startMsg('err', 'تعذّر الاتصال. تحقق من الإنترنت وحاول مجدداً.'); }
+};
+$('#prevmob').addEventListener('keydown', e => { if (e.key === 'Enter') $('#go').click(); });
+$('#nid').addEventListener('change', () => { if ($('#nid').value !== nid) { lookup = null; $('#edit-box').classList.add('hidden'); } });
+
+function openForm(data, editing, found, fromDraft){
+  KEYS.forEach(k => setVal(k, data[k]));
+  setVal('national_id', nid);
+  Object.keys(prefill).forEach(k => { if (prefill[k]) { const f = $(`.f[data-k="${k}"]`, form); if (f) f.classList.add('prefilled'); } });
+  $('#s-start').classList.add('hidden'); form.classList.remove('hidden');
+  const note = editing ? '<div class="note info">تم تحميل بياناتك السابقة. عدّل ما تريد ثم أعد الإرسال.</div>'
+    : found ? '<div class="note ok">ظهرت بياناتك من كشوفات الوزارة. تأكد منها ويمكنك تعديل أي حقل.' + (fromDraft ? ' (استُعيدت أيضاً مسودتك السابقة على هذا الجهاز)' : '') + '</div>'
+    : '<div class="note warn">لم نجد رقمك في كشوفات المدرسة. يمكنك المتابعة وتعبئة بياناتك كاملة.</div>';
+  $('.step[data-step="0"] .sub').insertAdjacentHTML('afterend', note);
+  refresh(); show(0);
+  document.body.classList.add('form-on');
+  // تنبيه إلزامي بالتدقيق في البيانات المعبأة مسبقاً
+  if (found || editing) {
+    const m = $('#check-modal'); m.classList.remove('hidden');
+    $('#cm-ok').checked = false; $('#cm-go').disabled = true;
+    $('#cm-ok').onchange = e => $('#cm-go').disabled = !e.target.checked;
+    $('#cm-go').onclick = () => { m.classList.add('hidden'); const f = $('[name="first_name"]'); if (f) f.focus({preventScroll: true}); };
+  }
+}
+
+$('#send').onclick = async () => {
+  if (!$('#pledge').checked) { $('#pledge-box').classList.add('bad'); return; }
+  for (let i = 0; i < 4; i++) { if (!check($(`.step[data-step="${i}"]`))) { show(i); check($(`.step[data-step="${i}"]`)); return; } }
+  if (!isAdminJob(val('job')) && loadConfirmed !== val('load')) { if (!(await confirmLoad())) { show(3); return; } loadConfirmed = val('load'); }
+  const d = collect(); d.pledge = true; d.pledge_at = new Date().toISOString();
+  busy($('#send'), true, 'جارِ الحفظ...');
+  try {
+    const r = await rpc('sdb_submit', {p_nid: nid, p_data: d, p_prev_mobile: prevMobile});
+    if (!r.ok) {
+      const m = {closed:'استقبال البيانات مغلق حالياً.', exists:'سبق تسجيل بيانات بهذا الرقم الوطني. ابدأ من جديد وأدخل رقم الموبايل المسجّل لتعديلها.', bad_mobile:'رقم الموبايل غير صحيح.'}[r.error] || 'تعذّر الحفظ. حاول مجدداً.';
+      $('#send-msg').innerHTML = `<div class="note err">${m}</div>`; busy($('#send'), false); return;
+    }
+    store.del(STORE + nid);
+    form.classList.add('hidden'); $('#s-done').classList.remove('hidden'); document.body.classList.remove('form-on');
+    $('#done-sub').textContent = 'شكراً ' + fullName(d) + '. وصلت بياناتك إلى إدارة المدرسة بتاريخ ' + new Date().toLocaleString('ar-JO') + '.';
+    window.scrollTo({top: 0});
+  } catch (e) { $('#send-msg').innerHTML = '<div class="note err">تعذّر الاتصال. تحقق من الإنترنت ثم اضغط إرسال مرة أخرى — لن تضيع بياناتك.</div>'; busy($('#send'), false); }
+};
+show(0); $('#s-form').classList.add('hidden');
+})();
+</script>
+</body>
+</html>

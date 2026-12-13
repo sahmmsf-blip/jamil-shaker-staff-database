@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>لوحة الإدارة — قاعدة بيانات الإداريين والمعلمين</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;700&family=Noto+Kufi+Arabic:wght@600;700;800&display=swap" rel="stylesheet">
+<link rel="icon" href="img/school.png">
+<link rel="stylesheet" href="style.css">
+<style>.wrap,.top .in,.brandbar .in{max-width:1100px}</style>
+</head>
+<body>
+<div class="brandbar"><div class="in">
+  <img src="img/moe.png" alt="شعار وزارة التربية والتعليم">
+  <div class="brand-t">لوحة الإدارة<small>مدرسة جميل شاكر الثانوية للبنين</small></div>
+  <img src="img/school.png" alt="شعار المدرسة">
+</div></div>
+<header class="top"><div class="in">
+  <h1>متابعة قاعدة بيانات الإداريين والمعلمين</h1>
+  <p>تجهيز ملف المديرية</p>
+</div></header>
+
+<main class="wrap">
+  <section class="card" id="login">
+    <h2>الدخول</h2>
+    <p class="sub">أدخل كلمة مرور الإدارة.</p>
+    <div id="login-msg"></div>
+    <div class="f"><input type="password" id="pass" placeholder="كلمة المرور"></div>
+    <div class="btns"><span></span><button class="btn" id="enter">دخول</button></div>
+  </section>
+
+  <div id="app" class="hidden">
+    <section class="card">
+      <div class="stats" id="stats"></div>
+      <div class="toolbar" style="margin-top:18px">
+        <button class="btn gold" id="dl">⬇ تنزيل ملف التربية (Excel)</button>
+        <button class="btn ghost" id="copy-missing">نسخ أسماء من لم يعبّئ</button>
+        <button class="btn ghost" id="backup">نسخة احتياطية</button>
+        <button class="btn ghost" id="reload">↻ تحديث</button>
+        <button class="btn ghost" id="toggle"></button>
+      </div>
+      <p class="sub" style="margin:0">من نصابه صفر يُدرج تلقائياً في ورقة «بيانات خاصة بالزوائد» فقط.</p>
+      <div id="dl-msg" style="margin-top:12px"></div>
+    </section>
+
+    <section class="card">
+      <h2>الموظفون</h2>
+      <div class="toolbar">
+        <input id="q" placeholder="بحث بالاسم أو الرقم الوطني">
+        <select id="filter"><option value="all">الكل</option><option value="done">عبّأ</option><option value="missing">لم يعبّئ</option><option value="zero">نصاب صفر (زوائد)</option></select>
+      </div>
+      <div class="tbl-wrap"><table class="list"><thead><tr><th>#</th><th>الاسم</th><th>المسمى</th><th>المبحث الأساسي</th><th>النصاب</th><th>الحالة</th><th>آخر تحديث</th><th></th></tr></thead><tbody id="rows"></tbody></table></div>
+    </section>
+
+    <section class="card">
+      <h2>ترتيب ملف المديرية</h2>
+      <p class="sub">هكذا ستُرتَّب الأسماء: الإداريون، ثم المعلمون حسب ترتيب المباحث، مع 4 صفوف فارغة بين كل مجموعة.</p>
+      <div class="order" id="order"></div>
+    </section>
+  </div>
+  <div class="foot">للاستخدام الإداري فقط</div>
+</main>
+
+<div class="modal hidden" id="modal"><div class="box"><div id="modal-body"></div><div class="btns"><button class="btn red sm" id="m-del">حذف الاستجابة</button><button class="btn ghost sm" id="m-close">إغلاق</button></div></div></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script src="common.js"></script>
+<script>
+(function(){
+const {rpc, isAdminJob, isSurplus, fullName, groupForSheet, buildWorkbook, subjectsText, loadText} = SDB;
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+let PASS = '', DATA = null, people = [];
+const ss = { get(){ try{return sessionStorage.getItem('sdb_p')||''}catch(e){return ''} }, set(v){ try{sessionStorage.setItem('sdb_p',v)}catch(e){} } };
+
+async function load(){
+  const r = await rpc('sdb_admin_data', {p_pass: PASS});
+  if (!r.ok) return false;
+  DATA = r;
+  const resp = {}; r.responses.forEach(x => resp[x.national_id] = x);
+  people = r.roster.map(p => ({ nid: p.national_id, name: fullName(p), job: p.job_hint, kind: p.kind, resp: resp[p.national_id] || null }));
+  r.responses.forEach(x => { if (!r.roster.some(p => p.national_id === x.national_id)) people.push({ nid: x.national_id, name: fullName(x.data), job: x.data.job, kind: 'من خارج الكشف', resp: x }); });
+  people.forEach(p => { if (p.resp) { p.name = fullName(p.resp.data); p.job = p.resp.data.job; } });
+  people.sort((a, b) => (!!a.resp - !!b.resp) || a.name.localeCompare(b.name, 'ar'));
+  render(); return true;
+}
+
+function render(){
+  const done = people.filter(p => p.resp), list = done.map(p => p.resp.data);
+  const zero = list.filter(d => !isAdminJob(d.job) && String(d.load) === '0').length;
+  const sur = list.filter(isSurplus).length;
+  $('#stats').innerHTML = [
+    [people.length, 'إجمالي الموظفين'], [done.length, 'عبّأوا'], [people.length - done.length, 'لم يعبّئوا'],
+    [list.filter(d => isAdminJob(d.job)).length, 'إداريون'], [list.filter(d => !isAdminJob(d.job)).length, 'معلمون'], [zero, 'نصاب صفر'], [sur, 'زوائد']
+  ].map(([n, t]) => `<div class="stat"><b>${n}</b><span>${t}</span></div>`).join('');
+  $('#toggle').textContent = DATA.open ? '🔒 إغلاق استقبال البيانات' : '🔓 فتح استقبال البيانات';
+  $('#toggle').className = 'btn ' + (DATA.open ? 'ghost' : 'red');
+  const q = $('#q').value.trim(), f = $('#filter').value;
+  const rows = people.filter(p => {
+    if (q && !(p.name.includes(q) || p.nid.includes(q))) return false;
+    const d = p.resp && p.resp.data;
+    if (f === 'done') return !!d; if (f === 'missing') return !d;
+    if (f === 'zero') return d && String(d.load) === '0' && !isAdminJob(d.job);
+    if (f === 'surplus') return d && isSurplus(d);
+    return true;
+  });
+  $('#rows').innerHTML = rows.map((p, i) => {
+    const d = p.resp && p.resp.data;
+    const st = d ? '<span class="tag ok">عبّأ</span>' + (isSurplus(d) ? ' <span class="tag y">زوائد</span>' : '') : '<span class="tag no">لم يعبّئ</span>';
+    const upd = p.resp ? new Date(p.resp.updated_at).toLocaleString('ar-JO', {dateStyle:'short', timeStyle:'short'}) : '';
+    return `<tr><td>${i+1}</td><td>${esc(p.name)}<br><small style="color:var(--muted)">${p.nid}</small></td><td>${esc(p.job||'')}</td><td>${esc(d ? (d.main_subject||'—') : '')}</td><td>${esc(d ? loadText(d) : '')}</td><td>${st}</td><td><small>${upd}</small></td><td>${d ? `<button class="btn ghost sm" data-v="${p.nid}">عرض</button>` : ''}</td></tr>`;
+  }).join('') || '<tr><td colspan="8" style="text-align:center;color:var(--muted)">لا نتائج</td></tr>';
+  // الترتيب
+  const block = (title, arr) => {
+    const groups = groupForSheet(arr);
+    return `<h3 style="margin:18px 0 0">${title}</h3>` + (groups.length ? groups.map((g, gi) => (gi ? '<div class="gapnote">— 4 صفوف فارغة —</div>' : '') + `<h4>${esc(g.title)} (${g.items.length})</h4><ol>${g.items.map(d => `<li>${esc(fullName(d))} <small style="color:var(--muted)">— ${esc(d.job)}${d.main_subject ? '، ' + esc(subjectsText(d)) : ''}${String(d.load) === '0' && !isAdminJob(d.job) ? '، نصاب صفر' : ''}</small></li>`).join('')}</ol>`).join('') : '<p class="sub">لا أحد بعد.</p>');
+  };
+  $('#order').innerHTML = block('الورقة الأولى: الإداريون والمعلمون', list.filter(d => !isSurplus(d))) + block('ورقة الزوائد', list.filter(isSurplus));
+}
+
+const L = {first_name:'الاسم الأول',father_name:'اسم الأب',grand_name:'اسم الجد',family_name:'العائلة',national_id:'الرقم الوطني',ministry_no:'الرقم الوزاري',gender:'الجنس',marital:'الحالة الاجتماعية',mobile:'الموبايل',address:'السكن',job:'المسمى الوظيفي',category:'الفئة',degree:'الدرجة',rank:'الرتبة',appoint_date:'تاريخ التعيين',service_years:'سنوات الخدمة',exp_years:'خبرة (سنة)',exp_months:'خبرة (شهر)',exp_days:'خبرة (يوم)',qual:'المؤهل',qual_spec:'التخصص',post_qual:'بعد البكالوريوس',post_qual_spec:'تخصصه',edu_qual:'مؤهل تربوي',edu_qual_name:'المؤهل التربوي',load:'النصاب',zero_reason:'سبب النصاب صفر',zero_details:'التفاصيل',main_subject:'المبحث الأساسي',other_subjects:'مباحث أخرى',surplus:'زائد',surplus_reason:'سبب الزيادة',medical_condition:'الحالة المرضية',pledge_at:'وقت الإقرار'};
+let current = null;
+document.addEventListener('click', e => {
+  const b = e.target.closest('[data-v]'); if (!b) return;
+  const p = people.find(x => x.nid === b.dataset.v); current = p;
+  const d = p.resp.data;
+  $('#modal-body').innerHTML = `<h2>${esc(fullName(d))}</h2><table class="review">` + Object.keys(L).filter(k => d[k] !== '' && d[k] != null && !(Array.isArray(d[k]) && !d[k].length)).map(k => `<tr><td>${L[k]}</td><td>${esc(Array.isArray(d[k]) ? d[k].join('، ') : k === 'pledge_at' ? new Date(d[k]).toLocaleString('ar-JO') : d[k])}</td></tr>`).join('') + '</table>';
+  $('#modal').classList.remove('hidden');
+});
+$('#m-close').onclick = () => $('#modal').classList.add('hidden');
+$('#m-del').onclick = async () => {
+  if (!current || !confirm('حذف استجابة ' + current.name + '؟ سيحتاج إلى إعادة التعبئة.')) return;
+  await rpc('sdb_admin_delete', {p_pass: PASS, p_nid: current.nid});
+  $('#modal').classList.add('hidden'); load();
+};
+
+$('#enter').onclick = async () => {
+  PASS = $('#pass').value; $('#enter').disabled = true;
+  try {
+    if (await load()) { ss.set(PASS); $('#login').classList.add('hidden'); $('#app').classList.remove('hidden'); }
+    else $('#login-msg').innerHTML = '<div class="note err">كلمة المرور غير صحيحة.</div>';
+  } catch (e) { $('#login-msg').innerHTML = '<div class="note err">تعذّر الاتصال.</div>'; }
+  $('#enter').disabled = false;
+};
+$('#pass').addEventListener('keydown', e => { if (e.key === 'Enter') $('#enter').click(); });
+$('#q').oninput = render; $('#filter').onchange = render;
+$('#reload').onclick = load;
+$('#toggle').onclick = async () => { await rpc('sdb_admin_set_open', {p_pass: PASS, p_open: !DATA.open}); load(); };
+$('#copy-missing').onclick = async () => {
+  const m = people.filter(p => !p.resp).map((p, i) => `${i+1}. ${p.name}`).join('\n');
+  const t = 'الزملاء الكرام، يرجى من الزملاء التالية أسماؤهم تعبئة نموذج قاعدة بيانات الإداريين والمعلمين المطلوبة من المديرية:\n' + m + '\n\nالرابط: ' + location.href.replace(/admin\.html.*$/, '');
+  try { await navigator.clipboard.writeText(t); alert('تم النسخ — الصقه في واتساب.'); } catch (e) { prompt('انسخ النص:', t); }
+};
+$('#backup').onclick = () => {
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([JSON.stringify(DATA.responses, null, 1)], {type:'application/json'}));
+  a.download = 'نسخة_احتياطية_قاعدة_البيانات_' + new Date().toISOString().slice(0,10) + '.json'; a.click();
+};
+$('#dl').onclick = async () => {
+  const btn = $('#dl'); btn.disabled = true;
+  try {
+    const tpl = await (await fetch('template.xlsx', {cache:'no-store'})).arrayBuffer();
+    const list = people.filter(p => p.resp).map(p => p.resp.data);
+    const r = await buildWorkbook(JSZip, tpl, list);
+    const a = document.createElement('a'); a.href = URL.createObjectURL(r.file);
+    a.download = 'قاعدة_بيانات_جميل_شاكر_' + new Date().toISOString().slice(0,10) + '.xlsx'; a.click();
+    const miss = people.length - list.length;
+    $('#dl-msg').innerHTML = `<div class="note ok">تم التنزيل: ${r.main} اسماً في الورقة الأولى، و${r.surplus} في ورقة الزوائد.${miss ? ' تنبيه: ما زال ' + miss + ' لم يعبّئوا.' : ''}</div>`;
+  } catch (e) { $('#dl-msg').innerHTML = '<div class="note err">تعذّر إنشاء الملف: ' + esc(e.message) + '</div>'; }
+  btn.disabled = false;
+};
+const saved = ss.get(); if (saved) { $('#pass').value = saved; $('#enter').click(); }
+})();
+</script>
+</body>
+</html>
