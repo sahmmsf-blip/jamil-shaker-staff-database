@@ -58,11 +58,15 @@
         <div class="f" data-k="grand_name" data-req><label>اسم الجد<span class="req">*</span></label><input name="grand_name"><div class="msg">مطلوب</div></div>
         <div class="f" data-k="family_name" data-req><label>العائلة<span class="req">*</span></label><input name="family_name"><div class="msg">مطلوب</div></div>
         <div class="f"><label>الرقم الوطني</label><input name="national_id" readonly></div>
-        <div class="f" data-k="ministry_no" data-pat="^\d{3,8}$" data-opt><label>الرقم الوزاري</label><input name="ministry_no" inputmode="numeric"><div class="hint">اتركه فارغاً إذا لم يكن لديك رقم وزاري.</div><div class="msg">أرقام فقط</div></div>
+        <div class="f" data-k="ministry_no" data-req data-pat="^\d{3,10}$"><label>الرقم الوزاري<span class="req">*</span></label><input name="ministry_no" inputmode="numeric" maxlength="10">
+          <label class="mini-check"><input type="checkbox" name="is_extra" value="نعم"> معلم إضافي (ليس لي رقم وزاري)</label>
+          <div class="hint" id="extra-hint">للمعلم الإضافي: يُكتب رقمه الوطني مكان الرقم الوزاري تلقائياً.</div><div class="msg">اكتب الرقم الوزاري (أرقام فقط)، أو أشّر على «معلم إضافي»</div></div>
         <div class="f" data-k="gender" data-req><label>الجنس<span class="req">*</span></label><select name="gender" data-list="gender"></select><div class="msg">مطلوب</div></div>
         <div class="f" data-k="marital" data-req><label>الحالة الاجتماعية<span class="req">*</span></label><select name="marital" data-list="marital"></select><div class="msg">مطلوب</div></div>
         <div class="f" data-k="mobile" data-req data-pat="^07[789]\d{7}$"><label>رقم الموبايل<span class="req">*</span></label><input name="mobile" inputmode="tel" maxlength="10" placeholder="07XXXXXXXX"><div class="hint">يمكن وضع رقم أي شخص من الدرجة الأولى. يجب أن يكون صحيحاً للتبليغ المستعجل (دورات، مقابلات...).</div><div class="msg">اكتب رقماً أردنياً صحيحاً من 10 أرقام يبدأ بـ 077 أو 078 أو 079</div></div>
-        <div class="f" data-k="address" data-req><label>منطقة السكن (عمّان)<span class="req">*</span></label><input name="address" list="areas" placeholder="مثال: البيادر"><datalist id="areas"></datalist><div class="hint">المنطقة فقط.</div><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="governorate" data-req><label>محافظة السكن<span class="req">*</span></label><select name="governorate" data-list="governorates"></select><div class="msg">اختر المحافظة</div></div>
+        <div class="f" data-k="area" data-req><label>منطقة السكن<span class="req">*</span></label><select name="area" id="area-sel"><option value="">— اختر المحافظة أولاً —</option></select><div class="msg">اختر المنطقة</div></div>
+        <div class="f full hidden" data-k="area_other" data-req id="f-area-other"><label>اكتب اسم المنطقة<span class="req">*</span></label><input name="area_other"><div class="msg">مطلوب</div></div>
       </div>
     </div>
 
@@ -72,11 +76,12 @@
       <p class="sub">اختر من القوائم كما هي في كشوفات الوزارة.</p>
       <div class="grid">
         <div class="f full" data-k="job" data-req><label>المسمى الوظيفي<span class="req">*</span></label><select name="job" data-list="jobs"></select><div class="msg">مطلوب</div></div>
-        <div class="f" data-k="category"><label>الفئة</label><select name="category" data-list="category"></select></div>
-        <div class="f" data-k="degree"><label>الدرجة</label><select name="degree" data-list="degree"></select></div>
-        <div class="f" data-k="rank"><label>الرتبة</label><select name="rank" data-list="rank"></select></div>
-        <div class="f" data-k="appoint_date" data-req><label>تاريخ التعيين في وزارة التربية والتعليم<span class="req">*</span></label><input type="date" name="appoint_date" max="2026-12-31"><div class="msg">مطلوب</div></div>
-        <div class="f" data-k="service_years" data-req data-pat="^\d{1,2}$"><label>عدد سنوات الخدمة الفعلية في الوزارة<span class="req">*</span></label><input name="service_years" inputmode="numeric" maxlength="2"><div class="hint">تُحسب تلقائياً من تاريخ التعيين، ويمكنك تعديلها.</div><div class="msg">عدد صحيح بالسنوات</div></div>
+        <div class="note info full hidden" id="extra-note">معلم إضافي: الفئة والدرجة والرتبة وتاريخ التعيين لا تنطبق عليك، وقد أُلغيت تلقائياً.</div>
+        <div class="f appointed" data-k="category"><label>الفئة</label><select name="category" data-list="category"></select></div>
+        <div class="f appointed" data-k="degree"><label>الدرجة</label><select name="degree" data-list="degree"></select></div>
+        <div class="f appointed" data-k="rank"><label>الرتبة</label><select name="rank" data-list="rank"></select></div>
+        <div class="f appointed" data-k="appoint_date" data-req><label>تاريخ التعيين في وزارة التربية والتعليم<span class="req">*</span></label><input type="date" name="appoint_date" max="2026-12-31"><div class="msg">مطلوب</div></div>
+        <div class="f" data-k="service_years" data-req data-pat="^\d{1,2}$"><label>عدد سنوات الخدمة الفعلية في الوزارة<span class="req">*</span></label><input name="service_years" inputmode="numeric" maxlength="2"><div class="hint" id="sy-hint">تُحسب تلقائياً من تاريخ التعيين، ويمكنك تعديلها.</div><div class="msg">عدد صحيح بالسنوات</div></div>
         <div class="extra hidden" id="admin-exp">
           <div class="t">للإداريين: عدد سنوات الخبرة في الوظيفة الحالية</div>
           <div class="grid" style="grid-template-columns:repeat(3,1fr)">
@@ -86,7 +91,6 @@
           </div>
         </div>
       </div>
-      <div class="hint" style="margin-top:10px">معلمو التعليم الإضافي: يمكنهم ترك الفئة والدرجة والرتبة فارغة.</div>
     </div>
 
     <!-- 3 -->
@@ -204,7 +208,13 @@ $$('select[data-list]').forEach(s => {
   s.innerHTML = '<option value="">' + (none || '— اختر —') + '</option>' + LISTS[s.dataset.list].map(v => `<option>${v}</option>`).join('');
 });
 $('#load-sel').innerHTML = '<option value="">— اختر عدد الحصص —</option>' + Array.from({length: 31}, (_, i) => `<option value="${i}">${i}</option>`).join('');
-$('#areas').innerHTML =LISTS.areas.map(a => `<option value="${a}">`).join('');
+// المناطق حسب المحافظة
+function fillAreas(keep){
+  const g = val('governorate'), sel = $('#area-sel');
+  const list = g ? LISTS.areas[g] || [] : [];
+  sel.innerHTML = '<option value="">' + (g ? '— اختر المنطقة —' : '— اختر المحافظة أولاً —') + '</option>' + list.map(a => `<option>${a}</option>`).join('') + (g ? '<option value="أخرى">أخرى (أكتبها)</option>' : '');
+  if (keep) { if (list.includes(keep)) sel.value = keep; else { sel.value = 'أخرى'; setVal('area_other', keep); } }
+}
 $('#other-chips').innerHTML = LISTS.subjects.map(s => `<label><input type="checkbox" name="other_subjects" value="${s}"> ${s}</label>`).join('');
 
 const form = $('#s-form');
@@ -220,9 +230,15 @@ function setVal(k, v){
   else if (els[0].type === 'checkbox') els.forEach(e => e.checked = (v || []).includes(e.value));
   else { if (els[0].tagName === 'SELECT' && v && ![...els[0].options].some(o => o.value === v)) els[0].insertAdjacentHTML('beforeend', `<option>${v}</option>`); els[0].value = v; }
 }
-const KEYS = ['first_name','father_name','grand_name','family_name','national_id','ministry_no','gender','marital','mobile','address','job','category','degree','rank','appoint_date','service_years','exp_years','exp_months','exp_days','qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name','load','main_subject','zero_reason','zero_details','other_subjects'];
+const KEYS = ['first_name','father_name','grand_name','family_name','national_id','ministry_no','gender','marital','mobile','governorate','area','area_other','is_extra','job','category','degree','rank','appoint_date','service_years','exp_years','exp_months','exp_days','qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name','load','main_subject','zero_reason','zero_details','other_subjects'];
 function collect(){
   const d = {}; KEYS.forEach(k => d[k] = val(k)); d.national_id = nid;
+  d.is_extra = (d.is_extra || []).length ? 'نعم' : '';
+  if (d.is_extra) { d.ministry_no = nid; d.category = d.degree = d.rank = d.appoint_date = ''; }
+  if (d.area !== 'أخرى') d.area_other = '';
+  const area = d.area === 'أخرى' ? d.area_other : d.area;
+  // عمود السكن في ملف المديرية: لسكان العاصمة المنطقة فقط، ولغيرهم المحافظة - المنطقة
+  d.address = !d.governorate ? '' : d.governorate === 'العاصمة' ? area : d.governorate + ' - ' + area;
   const admin = isAdminJob(d.job);
   if (!admin) { d.exp_years = d.exp_months = d.exp_days = ''; }
   if (admin) { d.load = ''; d.main_subject = ''; d.other_subjects = []; d.zero_reason = d.zero_details = ''; }
@@ -236,6 +252,13 @@ function collect(){
 // منطق الإظهار والإخفاء
 function refresh(){
   const job = val('job'), admin = isAdminJob(job);
+  const extra = val('is_extra').length > 0;
+  const mn = $('[name="ministry_no"]'); mn.readOnly = extra; if (extra) mn.value = nid;
+  $('#extra-hint').classList.toggle('hidden', !extra);
+  $$('.appointed').forEach(e => e.classList.toggle('hidden', extra));
+  $('#extra-note').classList.toggle('hidden', !extra);
+  $('#sy-hint').textContent = extra ? 'اكتب عدد سنوات عملك في الوزارة (تعليم إضافي).' : 'تُحسب تلقائياً من تاريخ التعيين، ويمكنك تعديلها.';
+  $('#f-area-other').classList.toggle('hidden', val('area') !== 'أخرى');
   $('#admin-exp').classList.toggle('hidden', !admin);
   $('#teach-part').classList.toggle('hidden', admin || !job);
   const zero = val('load') === '0' && !admin;
@@ -252,11 +275,24 @@ function refresh(){
   $('#pledge-name').textContent = n || '—';
 }
 function autoYears(){
-  const d = val('appoint_date'); if (!d) return;
+  const d = val('appoint_date'); if (!d || val('is_extra').length) return;
   const a = new Date(d), now = new Date();
   let y = now.getFullYear() - a.getFullYear();
   if (now.getMonth() < a.getMonth() || (now.getMonth() === a.getMonth() && now.getDate() < a.getDate())) y--;
   if (y >= 0 && y < 60) setVal('service_years', String(y));
+}
+// ربط «معلم إضافي» بالمسمى الوظيفي في الاتجاهين
+function syncExtra(t){
+  const box = $('[name="is_extra"]');
+  if (t.name === 'is_extra') {
+    if (box.checked) { setVal('job', 'معلم اضافي'); }
+    else { if (val('job') === 'معلم اضافي') setVal('job', 'معلم'); setVal('ministry_no', prefill.ministry_no || ''); }
+  }
+  if (t.name === 'job') {
+    if (val('job') === 'معلم اضافي' && !box.checked) box.checked = true;
+    else if (val('job') !== 'معلم اضافي' && box.checked) { box.checked = false; setVal('ministry_no', prefill.ministry_no || ''); }
+  }
+  if (t.name === 'governorate') fillAreas();
 }
 form.addEventListener('input', e => {
   if (e.target.name === 'appoint_date') autoYears();
@@ -264,7 +300,7 @@ form.addEventListener('input', e => {
   if (e.target.closest('.prefilled')) e.target.closest('.prefilled').classList.remove('prefilled');
   refresh(); if (nid) store.set(STORE + nid, collect());
 });
-form.addEventListener('change', e => { refresh(); if (nid) store.set(STORE + nid, collect()); });
+form.addEventListener('change', e => { syncExtra(e.target); refresh(); if (nid) store.set(STORE + nid, collect()); });
 
 // التحقق
 function visible(el){ return !el.closest('.hidden'); }
@@ -284,8 +320,8 @@ function check(stepEl){
 }
 
 // المراجعة
-const LABELS = {first_name:'الاسم الأول',father_name:'اسم الأب',grand_name:'اسم الجد',family_name:'العائلة',national_id:'الرقم الوطني',ministry_no:'الرقم الوزاري',gender:'الجنس',marital:'الحالة الاجتماعية',mobile:'رقم الموبايل',address:'منطقة السكن',job:'المسمى الوظيفي',category:'الفئة',degree:'الدرجة',rank:'الرتبة',appoint_date:'تاريخ التعيين',service_years:'سنوات الخدمة الفعلية',exp:'الخبرة في الوظيفة الحالية',qual:'المؤهل العلمي',qual_spec:'التخصص',post_qual:'آخر مؤهل بعد البكالوريوس',post_qual_spec:'تخصصه',edu_qual:'مؤهل تربوي',edu_qual_name:'المؤهل التربوي',load:'النصاب',main_subject:'المبحث الأساسي',other_subjects:'مباحث أخرى'};
-const SECTIONS = [['البيانات الشخصية',['first_name','father_name','grand_name','family_name','national_id','ministry_no','gender','marital','mobile','address']],['البيانات الوظيفية',['job','category','degree','rank','appoint_date','service_years','exp']],['المؤهلات',['qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name']],['النصاب والمباحث',['load','main_subject','other_subjects']]];
+const LABELS = {first_name:'الاسم الأول',father_name:'اسم الأب',grand_name:'اسم الجد',family_name:'العائلة',national_id:'الرقم الوطني',ministry_no:'الرقم الوزاري',gender:'الجنس',marital:'الحالة الاجتماعية',mobile:'رقم الموبايل',address:'السكن',is_extra:'معلم إضافي',job:'المسمى الوظيفي',category:'الفئة',degree:'الدرجة',rank:'الرتبة',appoint_date:'تاريخ التعيين',service_years:'سنوات الخدمة الفعلية',exp:'الخبرة في الوظيفة الحالية',qual:'المؤهل العلمي',qual_spec:'التخصص',post_qual:'آخر مؤهل بعد البكالوريوس',post_qual_spec:'تخصصه',edu_qual:'مؤهل تربوي',edu_qual_name:'المؤهل التربوي',load:'النصاب',main_subject:'المبحث الأساسي',other_subjects:'مباحث أخرى'};
+const SECTIONS = [['البيانات الشخصية',['first_name','father_name','grand_name','family_name','national_id','ministry_no','is_extra','gender','marital','mobile','address']],['البيانات الوظيفية',['job','category','degree','rank','appoint_date','service_years','exp']],['المؤهلات',['qual','qual_spec','post_qual','post_qual_spec','edu_qual','edu_qual_name']],['النصاب والمباحث',['load','main_subject','other_subjects']]];
 const escH = s => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 function review(){
   const d = collect();
@@ -374,6 +410,8 @@ $('#go').onclick = async () => {
     nid = n; lookup = r;
     if (r.submitted) { $('#edit-box').classList.remove('hidden'); $('#prevmob').focus(); return; }
     const base = r.found ? {first_name:r.first_name, father_name:r.father_name, grand_name:r.grand_name, family_name:r.family_name, ministry_no:r.ministry_no || '', gender:r.gender, mobile:r.phone || '', job:r.job_hint || ''} : {};
+    // معلم في الكشف بلا رقم وزاري: غالباً معلم إضافي (يستطيع إلغاء التأشير)
+    if (r.found && r.kind === 'معلم' && !r.ministry_no) { base.is_extra = 'نعم'; base.job = 'معلم اضافي'; }
     prefill = base;
     const draft = store.get(STORE + n);
     openForm(Object.assign({}, base, draft || {}), false, r.found, !!draft);
@@ -384,6 +422,7 @@ $('#nid').addEventListener('change', () => { if ($('#nid').value !== nid) { look
 
 function openForm(data, editing, found, fromDraft){
   KEYS.forEach(k => setVal(k, data[k]));
+  fillAreas(data.area === 'أخرى' ? data.area_other : data.area);
   setVal('national_id', nid);
   Object.keys(prefill).forEach(k => { if (prefill[k]) { const f = $(`.f[data-k="${k}"]`, form); if (f) f.classList.add('prefilled'); } });
   $('#s-start').classList.add('hidden'); form.classList.remove('hidden');
